@@ -7,7 +7,7 @@ using System.Linq;
 using System.Collections.Generic;
 using System.Reflection;
 
-namespace Yuetuan
+namespace Lunar
 {
     internal static class Draw
     {
@@ -66,7 +66,7 @@ namespace Yuetuan
         readonly Bitmap[,] cache=new Bitmap[11,8];
         internal Art()
         {
-            using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("Yuetuan.png"))
+            using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("Lunar.png"))
             using(var src=new Bitmap(stream)){
                 if(src.Width!=1536||src.Height!=2288) throw new InvalidOperationException("图集尺寸异常");
                 sheet=src.Clone(new Rectangle(0,0,1536,2288),PixelFormat.Format32bppPArgb);

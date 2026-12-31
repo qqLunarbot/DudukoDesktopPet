@@ -10,19 +10,18 @@ using Forms=System.Windows.Forms;
 using Wpf=System.Windows;
 
 [assembly:TargetFramework(".NETFramework,Version=v4.8")]
-[assembly:AssemblyProduct("月团桌宠")]
-[assembly:AssemblyTitle("月团桌宠")]
-[assembly:AssemblyDescription("月团 · 本地桌宠与实时键位显示")]
-[assembly:AssemblyVersion("1.4.0.0")]
+[assembly:AssemblyProduct("Lunar 桌宠")]
+[assembly:AssemblyTitle("Lunar 桌宠")]
+[assembly:AssemblyDescription("Lunar · 本地桌宠与实时键位显示")]
+[assembly:AssemblyVersion("1.4.1.0")]
 
-namespace Yuetuan
+namespace Lunar
 {
     internal static class Program
     {
         [STAThread]
         internal static void Main(string[] args)
         {
-            string folder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"YuetuanPet");
             bool takeover=args.Length==2 && args[0]=="--game-mode";
             bool atLogin=args.Length==1&&args[0]==StartupLink.Argument;
             if(args.Length!=0&&!takeover&&!atLogin)return;
@@ -30,11 +29,12 @@ namespace Yuetuan
             using(var signal=takeover?Handover.Receive(args[1]):null){
             if(takeover&&signal==null)return;
             bool first;
-            using(var wake=new EventWaitHandle(false,EventResetMode.AutoReset,@"Local\Yuetuan_Deskpet_2aad93a9",out first)){
+            using(var wake=new EventWaitHandle(false,EventResetMode.AutoReset,@"Local\Lunar_Deskpet_2aad93a9",out first)){
                 if(takeover && first)return;
                 if(!takeover&&!first){if(!atLogin)wake.Set();return;}
                 var app=new Wpf.Application{ShutdownMode=Wpf.ShutdownMode.OnExplicitShutdown};
-                using(var host=new DesktopPet(folder,wake)){
+                var prefs=Preferences.ForUser(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData));
+                using(var host=new DesktopPet(prefs,wake)){
                     app.Startup+=(s,e)=>{
                         host.Start();
                         if(takeover){
@@ -78,9 +78,9 @@ namespace Yuetuan
         Size size;
         Rectangle area;
         IntPtr monitor;
-        internal DesktopPet(string folder,EventWaitHandle wake)
+        internal DesktopPet(Preferences preferences,EventWaitHandle wake)
         {
-            this.wake=wake; prefs=new Preferences(folder);
+            this.wake=wake; prefs=preferences;
             Opt=prefs.Read(); View=new Layout(Opt);Layer=new PetLayer(Opt.Top);Menu=new QuickMenu(Opt,Artwork);
             Menu.Choose=cmd=>Dispatcher.CurrentDispatcher.BeginInvoke(new Action(()=>Execute(cmd)));
             Layer.OnMouse=Mouse;
@@ -95,7 +95,7 @@ namespace Yuetuan
         internal void Start()
         {
             icon=Icon.ExtractAssociatedIcon(Assembly.GetExecutingAssembly().Location);
-            tray=new Forms.NotifyIcon{Icon=icon,Text=Game.Enabled?"月团桌宠  ·  游戏模式（管理员）":"月团桌宠  ·  单击设置，右键菜单",Visible=true};
+            tray=new Forms.NotifyIcon{Icon=icon,Text=Game.Enabled?"Lunar 桌宠  ·  游戏模式（管理员）":"Lunar 桌宠  ·  单击设置，右键菜单",Visible=true};
             tray.MouseUp+=(s,e)=>{
                 if(e.Button==Forms.MouseButtons.Right)Menu.Open(Forms.Cursor.Position,clock.ElapsedMilliseconds);
                 if(e.Button==Forms.MouseButtons.Left)OpenSettings();

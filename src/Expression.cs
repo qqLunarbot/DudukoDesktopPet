@@ -3,7 +3,7 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
 
-namespace Yuetuan
+namespace Lunar
 {
     // Keep the original forward-facing head. The eye, blinks and mouth below
     // come from the pet's own idle cells and move independently of the hat.

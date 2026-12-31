@@ -18,7 +18,7 @@ using WP=System.Windows;
 using P=System.Drawing.Point;
 using S=System.Drawing.Size;
 
-namespace Yuetuan
+namespace Lunar
 {
     internal static class Test
     {
@@ -59,6 +59,8 @@ namespace Yuetuan
                 PanelWindow p=null;
                 int edits=0;
                 p=new PanelWindow(state,art,()=>{edits++;p.Refresh();p.Preview(new Pose(0,0){OrbitTick=state.Orbit?Orbit.Time(1680):0},lights);},()=>{},()=>{});
+                Check(p.Window.Title=="Lunar · 桌宠设置" && p.Get<TextBlock>("PetName").Text=="Lunar" &&
+                    p.Get<TextBlock>("Guide2").Text=="移动 Lunar","Lunar settings name and drag hint");
                 p.Preview(new Pose(0,0){OrbitTick=state.Orbit?Orbit.Time(1680):0},lights);
                 p.InputStatus(false);
                 Check(p.Get<TextBlock>("InputLabel").Text=="兼容轮询模式","fallback is shown if registration unavailable");
@@ -109,8 +111,18 @@ namespace Yuetuan
                 Click(p.Get<ToggleButton>("ShowKeys"));
                 p.InputStatus(true);
                 Click(p.Get<ToggleButton>("PetTab"));Snapshot(p,"appearance");
+                var behavior=p.Get<Grid>("BehaviorOptions");
+                var labels=behavior.Children.OfType<TextBlock>().ToArray();
+                var switches=behavior.Children.OfType<ToggleButton>().ToArray();
+                Check(behavior.Children.Count==16 && labels.Length==8 && switches.Length==8 &&
+                    labels.All(label=>switches.Any(toggle=>Grid.GetRow(toggle)==Grid.GetRow(label) &&
+                        Grid.GetColumn(toggle)==Grid.GetColumn(label) &&
+                        System.Windows.Automation.AutomationProperties.GetName(toggle)==label.Text &&
+                        Math.Abs(label.TranslatePoint(new WP.Point(0,label.ActualHeight/2),toggle).Y-toggle.ActualHeight/2)<=1)),
+                    "eight desktop behavior switches with centered single-line labels");
                 var auto=p.Get<ToggleButton>("AutoStart");
                 var login=new StartupLink();
+                Check(Path.GetFileName(login.FileName)=="Lunar 桌宠（登录启动）.lnk","Lunar startup shortcut label");
                 Check(auto.IsChecked==false && !File.Exists(login.FileName),"auto-start defaults off, inspection makes no shortcut");
                 Click(auto);
                 Check(auto.IsChecked==true&&File.Exists(login.FileName),"enable auto-start in isolated fixture");
@@ -218,6 +230,23 @@ namespace Yuetuan
             saved=pref.Read();
             Check(saved.ResolveTint(Keyboard.Keys["W"],true).Hex=="#881133" && saved.ResolveTint(Keyboard.Keys["W"],false).Hex=="#AABBCC" &&
                 saved.ResolveTint(Keyboard.Keys["D"],true).Hex=="#DDF011","individual color takes precedence and persists");
+            var root=PathIn("upgrade-"+Guid.NewGuid().ToString("N"));
+            var oldDir=Path.Combine(root,"YuetuanPet");
+            var oldFile=Path.Combine(oldDir,"preferences.xml");
+            var newFile=Path.Combine(root,"LunarPet","preferences.xml");
+            Directory.CreateDirectory(oldDir);
+            var oldXml=File.ReadAllText(PathIn(@"scratch\preferences.xml")).Replace("<Lunar","<Yuetuan").Replace("</Lunar>","</Yuetuan>");
+            File.WriteAllText(oldFile,oldXml);
+            var upgraded=Preferences.ForUser(root).Read();
+            Check(upgraded.Custom==saved.Custom && upgraded.X==-310 && !upgraded.Orbit &&
+                  upgraded.ResolveTint(Keyboard.Keys["W"],true).Hex=="#881133" &&
+                  File.ReadAllText(newFile).Contains("<Lunar") && File.ReadAllText(oldFile)==oldXml,
+                  "import previous profile, colors and position without editing original settings");
+            upgraded.Size=90;
+            Check(Preferences.ForUser(root).Write(upgraded)&&Preferences.ForUser(root).Read().Size==90,
+                  "Lunar settings take precedence on restart");
+            File.Delete(newFile);
+            Check(Preferences.ForUser(root).Read().Profile==0&&!File.Exists(newFile),"reset does not restore old settings");
             Check(CapColors.Custom("#FFFFF0").Label==Color.Black && CapColors.Custom("#0A1034").Label==Color.White,"automatic contrast");
             Check(KeyTint.Normalize("1!34ZZ")=="" && KeyTint.Normalize("123")=="","reject malformed colors");
             File.WriteAllText(PathIn(@"scratch\preferences.xml"),"<Yuetuan><Profile>6</Profile><Custom>D F J K</Custom><X>-500</X><Theme>2</Theme></Yuetuan>");
@@ -341,7 +370,7 @@ namespace Yuetuan
                 var app=new WP.Application{ShutdownMode=ShutdownMode.OnExplicitShutdown};
                 var folder=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"test-handover");
                 new Preferences(folder).Write(new Options{Through=true,Placed=false,KeysOn=true});
-                using(var host=new DesktopPet(folder,null)){
+                using(var host=new DesktopPet(new Preferences(folder),null)){
                     host.Place();
                     if(!host.Layer.Ready||!host.Input.Registered||!HasBackgroundReceiver(host.Layer.Handle))return 8;
                     var key=Keyboard.Keys["W"];
@@ -443,7 +472,7 @@ namespace Yuetuan
         {
             var screens=System.Windows.Forms.Screen.AllScreens;
             new Preferences(PathIn("window")).Write(new Options{Top=!unpinned});
-            using(var h=new DesktopPet(PathIn("window"),null)){
+            using(var h=new DesktopPet(new Preferences(PathIn("window")),null)){
                 h.Opt.Size=100;h.Opt.Placed=false;h.Opt.Through=false;
                 var before=GetForegroundWindow();
                 h.Place();

@@ -2,14 +2,14 @@ using System;
 using System.Drawing;
 using System.Windows.Forms;
 
-namespace Yuetuan
+namespace Lunar
 {
     internal enum Command { Settings, Keys, Top, Through, Home, Exit }
 
     // A normal context menu activates its owner. This menu is another non-activating layer.
     internal sealed class QuickMenu:Overlay
     {
-        static readonly string[] names={"桌宠设置","显示键位","始终置顶","鼠标穿透","移回主屏","退出月团"};
+        static readonly string[] names={"桌宠设置","显示键位","始终置顶","鼠标穿透","移回主屏","退出 Lunar"};
         static readonly string[] icons={"\uE713","\uE765","\uE718","\uE7C9","\uE80F","\uE7E8"};
         internal Action<Command> Choose;
         readonly Options options;
@@ -18,7 +18,7 @@ namespace Yuetuan
         int hover=-1, pressed=-1;
         long limit;
         bool waitUp;
-        internal QuickMenu(Options options,Art art):base("月团 · 菜单")
+        internal QuickMenu(Options options,Art art):base("Lunar · 菜单")
         {
             this.options=options;this.art=art;Closing=Hide;
         }
@@ -74,7 +74,7 @@ namespace Yuetuan
             using(var icon=new Font("Segoe MDL2 Assets",14,FontStyle.Regular,GraphicsUnit.Pixel))
             using(var line=new Pen(Draw.Rgb(0xE5E5EF))){
                 g.DrawImage(art.Frame(0,0),new RectangleF(18,9,31,34));
-                Draw.Label(g,"月团",bold,new RectangleF(56,9,width-76,34),Draw.Rgb(0x222648),false);
+                Draw.Label(g,"Lunar",bold,new RectangleF(56,9,width-76,34),Draw.Rgb(0x222648),false);
                 g.DrawLine(line,20,46,width-20,46);
                 g.DrawLine(line,20,first+interval*5,width-20,first+interval*5);
                 for(int i=0;i<names.Length;i++){

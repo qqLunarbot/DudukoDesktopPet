@@ -5,7 +5,7 @@ using System.Globalization;
 using System.Linq;
 using System.Xml.Serialization;
 
-namespace Yuetuan
+namespace Lunar
 {
     public sealed class KeyTint
     {

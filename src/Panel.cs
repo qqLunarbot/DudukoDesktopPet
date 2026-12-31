@@ -12,7 +12,7 @@ using Shapes=System.Windows.Shapes;
 using Gdi=System.Drawing;
 using Imaging=System.Drawing.Imaging;
 
-namespace Yuetuan
+namespace Lunar
 {
     internal sealed partial class PanelWindow
     {
@@ -35,7 +35,7 @@ namespace Yuetuan
             this.state=state;this.art=art; this.change=change;
             using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("Panel.xaml"))
                 Window=(Window)XamlReader.Load(stream);
-            using(var ico=Assembly.GetExecutingAssembly().GetManifestResourceStream("Yuetuan.ico"))
+            using(var ico=Assembly.GetExecutingAssembly().GetManifestResourceStream("Lunar.ico"))
                 Window.Icon=BitmapFrame.Create(ico,BitmapCreateOptions.PreservePixelFormat,BitmapCacheOption.OnLoad);
             var work=SystemParameters.WorkArea;
             double s=Math.Min(1,Math.Min((work.Width-30)/940,(work.Height-30)/600));
@@ -91,10 +91,11 @@ namespace Yuetuan
             bool ok=login.Update(desired,out on);
             var button=Get<ToggleButton>("AutoStart");
             button.IsChecked=on;
-            button.ToolTip=ok?"只在登录 Windows 时以普通权限启动月团，不会自动开启游戏模式。":"请检查当前用户启动文件夹的访问权限或同名快捷方式。";
-            var hint=Get<TextBlock>("AutoStartHint");
-            hint.Text=ok?"登录后以普通权限启动":desired.HasValue?"设置失败，请检查启动文件夹":"请检查启动文件夹或同名快捷方式";
-            hint.Foreground=ok?muted:PaintBrush(Draw.Rgb(0xB8455A));
+            button.ToolTip=ok?"只在登录 Windows 时以普通权限启动 Lunar，不会自动开启游戏模式。":"请检查当前用户启动文件夹的访问权限或同名快捷方式。";
+            var label=Get<TextBlock>("AutoStartLabel");
+            if(ok)label.ClearValue(TextBlock.ForegroundProperty);
+            else label.Foreground=PaintBrush(Draw.Rgb(0xB8455A));
+            label.ToolTip=ok?null:button.ToolTip;
         }
         void Bind(string name,Action<bool> update)
         {
@@ -242,7 +243,7 @@ namespace Yuetuan
             Get<TextBlock>("SizeValue").Text=state.Size+"%";
             Get<TextBlock>("OpacityValue").Text=state.Opacity+"%";
             Get<TextBlock>("Guide1").Text=state.Through?"穿透中":"左键拖动";
-            Get<TextBlock>("Guide2").Text=state.Through?"点击下方窗口":"移动月团";
+            Get<TextBlock>("Guide2").Text=state.Through?"点击下方窗口":"移动 Lunar";
             Get<TextBlock>("Guide3").Text=state.Through?"单击托盘图标":"右键单击";
             Get<TextBlock>("Guide4").Text=state.Through?"返回设置":"快捷菜单";
             RefreshColors();UpdateGame();Hint();syncing=false;
@@ -261,7 +262,7 @@ namespace Yuetuan
         }
         void Hint()
         {
-            Get<TextBlock>("PreviewHint").Text=petPage?"点击月团，和它打个招呼":
+            Get<TextBlock>("PreviewHint").Text=petPage?"点击 Lunar，和它打个招呼":
                 (!state.KeysOn?"按键显示已关闭":(layout.Mapped.Count==0?"点击右侧键帽选择按键":"试试按下选中的键"));
         }
         internal void Preview(Pose pose,LiveKeys lights)

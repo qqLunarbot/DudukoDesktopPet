@@ -4,7 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 
-namespace Yuetuan
+namespace Lunar
 {
     internal sealed partial class PanelWindow
     {

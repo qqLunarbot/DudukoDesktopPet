@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 
-namespace Yuetuan
+namespace Lunar
 {
     // RIDEV_INPUTSINK gives the non-activating layer keyboard make/break messages.
     // It does not block foreground input, register shortcuts, or install hooks.

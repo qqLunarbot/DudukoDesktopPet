@@ -9,7 +9,7 @@ using System.Windows.Media;
 using System.Windows.Shapes;
 using D=System.Drawing;
 
-namespace Yuetuan
+namespace Lunar
 {
     internal sealed partial class PanelWindow
     {

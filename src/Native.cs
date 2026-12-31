@@ -5,7 +5,7 @@ using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using System.ComponentModel;
 
-namespace Yuetuan
+namespace Lunar
 {
     internal static class Win
     {
@@ -226,7 +226,7 @@ namespace Yuetuan
             if((m.Msg==0x00FE || m.Msg==0x0218) && OnDeviceChange!=null)OnDeviceChange();
             base.WndProc(ref m);
         }
-        internal PetLayer(bool top):base("月团 · 桌宠",top){}
+        internal PetLayer(bool top):base("Lunar · 桌宠",top){}
         internal void Paint(Rectangle rect,float zoom,int opacity,Layout layout,Art art,Pose pose,LiveKeys lights)
         {
             DrawTo(rect,zoom,opacity,g=>layout.Paint(g,art,pose,lights,zoom));

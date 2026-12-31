@@ -7,7 +7,7 @@ using System.Globalization;
 using System.Xml;
 using System.Xml.Serialization;
 
-namespace Yuetuan
+namespace Lunar
 {
     internal sealed class Key
     {
@@ -76,7 +76,7 @@ namespace Yuetuan
         internal static string Join(IEnumerable<Key> list){return String.Join(" ",list.Select(k=>k.Name));}
     }
 
-    [XmlRoot("Yuetuan")]
+    [XmlRoot("Lunar")]
     public sealed partial class Options
     {
         public bool Top=true, Through=false, KeysOn=true, OnlyHeld=false, Idle=true, React=true, Look=true, Aim=true, Orbit=true;
@@ -107,18 +107,36 @@ namespace Yuetuan
     internal sealed class Preferences
     {
         readonly string file;
+        readonly string previous;
+        // The original location and XML root are read only for pre-1.4.1 settings.
+        const string LegacyName="Yuetuan";
+        internal static Preferences ForUser(string localData)
+        {
+            return new Preferences(Path.Combine(localData,"LunarPet"),Path.Combine(localData,LegacyName+"Pet"));
+        }
         internal Preferences(string folder)
         {
             file=Path.Combine(folder,"preferences.xml");
         }
+        Preferences(string folder,string oldFolder):this(folder)
+        {
+            // An empty existing folder also counts as a deliberate reset.
+            if(!Directory.Exists(folder))previous=Path.Combine(oldFolder,"preferences.xml");
+        }
         internal Options Read()
         {
             try{
-                if(File.Exists(file)){
+                bool import=previous!=null&&!Directory.Exists(Path.GetDirectoryName(file))&&File.Exists(previous);
+                if(import||File.Exists(file)){
                     var settings=new XmlReaderSettings { DtdProcessing=DtdProcessing.Prohibit, XmlResolver=null, MaxCharactersInDocument=32768 };
-                    using(var xml=XmlReader.Create(file,settings)){
-                        var state=(Options)new XmlSerializer(typeof(Options)).Deserialize(xml);
+                    using(var xml=XmlReader.Create(import?previous:file,settings)){
+                        var serializer=xml.IsStartElement(LegacyName)
+                            ?new XmlSerializer(typeof(Options),new XmlRootAttribute(LegacyName))
+                            :new XmlSerializer(typeof(Options));
+                        var state=(Options)serializer.Deserialize(xml);
+                        if(state==null)return new Options();
                         state.Normalize();
+                        if(import&&!File.Exists(file))Write(state);
                         return state;
                     }
                 }

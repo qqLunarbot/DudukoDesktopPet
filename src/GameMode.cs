@@ -7,7 +7,7 @@ using System.Security.Principal;
 using System.Threading;
 using System.Windows.Threading;
 
-namespace Yuetuan
+namespace Lunar
 {
     // A one-time, random identifier only acknowledges startup. No commands or input data are exchanged.
     internal sealed class Handover : IDisposable
@@ -26,7 +26,7 @@ namespace Yuetuan
             }catch{ready.Dispose();throw;}
         }
         Handover(string id,EventWaitHandle e){Id=id;ready=e;accept=EventWaitHandle.OpenExisting(Name(id)+"_Accepted");}
-        static string Name(string id){return @"Local\Yuetuan_Startup_"+id;}
+        static string Name(string id){return @"Local\Lunar_Startup_"+id;}
         internal static Handover Receive(string id)
         {
             Guid token;
@@ -66,7 +66,7 @@ namespace Yuetuan
         {
             dispatcher=Dispatcher.CurrentDispatcher;
             Enabled=admin;
-            Info=admin?"已开启，将保持到月团退出。":"游戏模式尚未开启。";
+            Info=admin?"已开启，退出 Lunar 后结束。":"游戏模式尚未开启。";
         }
         internal void Launch()
         {
@@ -103,8 +103,8 @@ namespace Yuetuan
                         WindowStyle=ProcessWindowStyle.Normal
                     };
                     using(var next=Start(request)){
-                        if(next==null){Failure("未能启动管理员版本，月团仍在普通模式下运行。");return;}
-                        Post(()=>SetStatus("Windows 已授权，正在启动月团…"));
+                        if(next==null){Failure("未能启动管理员版本，Lunar 仍在普通模式下运行。");return;}
+                        Post(()=>SetStatus("Windows 已授权，正在启动 Lunar…"));
                         var time=Stopwatch.StartNew();
                         while(!disposed && time.ElapsedMilliseconds<12000){
                             if(signal.Ready(100)){

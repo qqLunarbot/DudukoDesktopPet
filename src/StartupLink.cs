@@ -5,14 +5,14 @@ using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.ComTypes;
 using System.Text;
 
-namespace Yuetuan
+namespace Lunar
 {
     // An ordinary shortcut in the current user's Startup folder. The shortcut
     // itself is the setting. Reading preferences or starting the pet never writes it.
     internal sealed class StartupLink
     {
         internal const string Argument="--startup";
-        const string Label="月团桌宠（登录启动）";
+        const string Label="Lunar 桌宠（登录启动）";
         readonly string exe=Assembly.GetExecutingAssembly().Location;
         readonly string folder;
         internal string FileName {get{return Path.Combine(folder,Label+".lnk");}}
@@ -72,7 +72,7 @@ namespace Yuetuan
             try{
                 link.SetPath(exe);link.SetArguments(Argument);
                 link.SetWorkingDirectory(Path.GetDirectoryName(exe));
-                link.SetDescription("登录 Windows 时启动月团桌宠");
+                link.SetDescription("登录 Windows 时启动 Lunar 桌宠");
                 ((IPersistFile)link).Save(temp,true);
                 File.Move(temp,FileName);
             }finally{

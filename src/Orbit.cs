@@ -3,7 +3,7 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
 
-namespace Yuetuan
+namespace Lunar
 {
     // These anchors are in the pet's original 192 x 208 frame coordinates. Each
     // frame has its own tilt and lift. Zero for the little bead means it is hidden.
