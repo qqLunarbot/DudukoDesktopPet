@@ -8,7 +8,7 @@ Desktop.ini
 *.suo
 *.user
 
-# Local builds and release bundles
+# Local Lunar builds and release bundles
 [Bb]in/
 [Oo]bj/
 /dist/
